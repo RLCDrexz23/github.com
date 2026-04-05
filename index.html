@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>RLC Premier Cleaning CRM</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, 'Segoe UI', 'Inter', 'Roboto', sans-serif; }
+    body { background: #f0f4f8; margin: 0; padding: 20px; min-height: 100vh; }
+
+    /* LOGIN */
+    .login-container { max-width: 450px; margin: 80px auto; background: white; border-radius: 32px; box-shadow: 0 20px 35px -10px rgba(0,0,0,0.15); padding: 32px 28px; text-align: center; }
+    .logo-area h1 { font-size: 28px; font-weight: 700; background: linear-gradient(135deg, #0B3B3F, #1E6F5C); -webkit-background-clip: text; background-clip: text; color: transparent; margin: 0; }
+    .logo-area p { color: #2C7A6E; font-weight: 500; margin-top: 5px; }
+    input, select, button { width: 100%; padding: 14px 16px; margin: 10px 0; border-radius: 60px; border: 1px solid #ccc; font-size: 16px; transition: 0.2s; }
+    input:focus { outline: none; border-color: #1E6F5C; box-shadow: 0 0 0 3px rgba(30,111,92,0.2); }
+    button { background: #1E6F5C; color: white; font-weight: bold; border: none; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    button:hover { background: #0e4d3f; transform: scale(0.98); }
+    .error { color: #c72a2a; font-size: 14px; margin-top: 8px; }
+
+    /* APP */
+    .app-container { display: none; max-width: 1400px; margin: 0 auto; }
+    .crm-header { display: flex; justify-content: space-between; align-items: center; background: white; padding: 12px 24px; border-radius: 60px; margin-bottom: 28px; box-shadow: 0 2px 12px rgba(0,0,0,0.05); flex-wrap: wrap; gap: 10px; }
+    .crm-header h2 { margin: 0; color: #1E6F5C; font-size: 18px; }
+    .badge { background: #eef2f3; padding: 8px 18px; border-radius: 40px; font-weight: 600; font-size: 14px; }
+    .logout-btn { background: #e2e8f0; color: #1f2937; width: auto; padding: 8px 20px; margin: 0; font-weight: 600; }
+    .logout-btn:hover { background: #cbd5e1; transform: scale(0.98); }
+
+    /* TABS */
+    .main-tabs { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+    .main-tab { padding: 10px 22px; border-radius: 40px; border: 1px solid #ccc; background: white; cursor: pointer; font-size: 14px; font-weight: 600; color: #5a6e73; transition: 0.2s; }
+    .main-tab.active { background: #1E6F5C; color: white; border-color: #1E6F5C; }
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    /* DASHBOARD GRID */
+    .dashboard-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 24px; margin-bottom: 32px; }
+    .card { background: white; border-radius: 28px; padding: 20px 24px; box-shadow: 0 6px 14px rgba(0,0,0,0.03); border: 1px solid #e2edf2; }
+    .full-width { grid-column: span 2; }
+    h3 { margin-top: 0; margin-bottom: 16px; font-weight: 600; color: #0f2e2a; border-left: 5px solid #1E6F5C; padding-left: 14px; border-radius: 0; }
+    .finance-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; }
+    .stat-box { background: #f9fbfd; border-radius: 24px; padding: 16px; flex: 1; text-align: center; border: 1px solid #dce9ef; }
+    .stat-label { font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #5a6e73; }
+    .stat-number { font-size: 32px; font-weight: 800; color: #1E6F5C; margin-top: 8px; }
+    .booking-table { width: 100%; border-collapse: collapse; }
+    .booking-table th, .booking-table td { text-align: left; padding: 12px 8px; border-bottom: 1px solid #e2edf2; font-size: 14px; }
+    .booking-table th { color: #2c5a52; font-weight: 600; }
+    .payment-badge { padding: 4px 12px; border-radius: 40px; font-weight: 500; font-size: 13px; display: inline-block; }
+    .paid-badge { background: #dcfce7; color: #15803d; }
+    .pending-badge { background: #fef9c3; color: #854d0e; }
+    .job-form { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; background: #f8fafc; padding: 18px; border-radius: 28px; }
+    .job-form input, .job-form button { flex: 1; margin: 0; min-width: 140px; }
+    .job-item { background: white; border-radius: 20px; padding: 12px 16px; margin-bottom: 10px; display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; border: 1px solid #e2edf2; }
+    .delete-btn { background: #fee2e2; color: #b91c1c; width: auto; padding: 6px 16px; border-radius: 40px; font-size: 13px; margin: 0; }
+    .delete-btn:hover { background: #fca5a5; transform: scale(0.98); }
+    hr { margin: 20px 0; border-color: #e2edf2; }
+
+    /* CALENDAR */
+    .cal-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 8px; }
+    .cal-nav { display: flex; align-items: center; gap: 12px; }
+    .cal-nav-btn { background: white; border: 1px solid #ccc; border-radius: 12px; padding: 6px 16px; cursor: pointer; font-size: 15px; color: #1E6F5C; width: auto; margin: 0; }
+    .cal-nav-btn:hover { background: #f0f4f8; transform: scale(0.98); }
+    .cal-month-label { font-size: 18px; font-weight: 700; color: #0f2e2a; min-width: 180px; text-align: center; }
+    .admin-stats { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .mini-stat { background: #f9fbfd; border-radius: 16px; padding: 12px 16px; flex: 1; min-width: 100px; border: 1px solid #e2edf2; }
+    .mini-stat .ms-label { font-size: 11px; color: #5a6e73; text-transform: uppercase; letter-spacing: 0.05em; }
+    .mini-stat .ms-val { font-size: 20px; font-weight: 800; margin-top: 2px; color: #1E6F5C; }
+    .mini-stat .ms-val.amber { color: #854F0B; }
+    .grid-head { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 3px; margin-bottom: 3px; }
+    .grid-head div { text-align: center; font-size: 12px; color: #5a6e73; padding: 6px 0; font-weight: 600; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 3px; }
+    .cal-cell { background: white; border: 1px solid #e2edf2; border-radius: 12px; min-height: 100px; padding: 6px; overflow: hidden; transition: background 0.15s; }
+    .cal-cell.other-month { background: #f8fafc; opacity: 0.5; }
+    .cal-cell.today { border-color: #1E6F5C; border-width: 2px; }
+    .cal-cell.clickable { cursor: pointer; }
+    .cal-cell.clickable:hover { background: #f0fdf8; }
+    .day-num { font-size: 12px; color: #5a6e73; margin-bottom: 3px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; }
+    .today .day-num span:first-child { color: #1E6F5C; }
+    .add-plus { width: 16px; height: 16px; border-radius: 50%; background: #dcfce7; color: #15803d; font-size: 13px; display: flex; align-items: center; justify-content: center; line-height: 1; font-weight: 700; }
+    .day-total { font-size: 11px; font-weight: 700; color: #085041; background: #dcfce7; border-radius: 6px; padding: 1px 7px; display: inline-block; margin-bottom: 3px; }
+    .chip { border-radius: 6px; padding: 3px 6px; margin-bottom: 3px; font-size: 11px; line-height: 1.4; }
+    .chip-job { font-size: 10px; color: #854d0e; background: #fef9c3; border-radius: 4px; padding: 1px 5px; margin-bottom: 2px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chip-name { font-weight: 700; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chip-bottom { font-size: 10px; display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 2px; }
+    .chip.paid { background: #dcfce7; color: #14532d; }
+    .chip.pending { background: #fef9c3; color: #713f12; }
+    .mark-btn { font-size: 10px; border: none; border-radius: 4px; padding: 1px 6px; cursor: pointer; background: #1E6F5C; color: white; font-weight: 600; white-space: nowrap; width: auto; margin: 0; }
+    .mark-btn:hover { background: #0e4d3f; transform: none; }
+    .del-chip-btn { font-size: 10px; border: none; border-radius: 4px; padding: 1px 5px; cursor: pointer; background: #fee2e2; color: #b91c1c; font-weight: 700; width: auto; margin: 0; }
+
+    /* MODAL */
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.45); z-index: 1000; align-items: center; justify-content: center; }
+    .modal-overlay.open { display: flex; }
+    .modal-box { background: white; border-radius: 28px; padding: 28px; width: 100%; max-width: 380px; margin: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+    .modal-box h3 { font-size: 16px; font-weight: 700; margin-bottom: 16px; color: #0f2e2a; border-left: 5px solid #1E6F5C; padding-left: 12px; border-radius: 0; }
+    .modal-box input { border-radius: 60px; }
+    .modal-btns { display: flex; gap: 10px; margin-top: 6px; }
+    .modal-btns button { margin: 0; border-radius: 60px; }
+    .btn-cancel-modal { background: #e2e8f0; color: #1f2937; }
+    .btn-cancel-modal:hover { background: #cbd5e1; }
+
+    @media (max-width: 780px) {
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .full-width { grid-column: span 1; }
+      body { padding: 12px; }
+      .cal-cell { min-height: 64px; padding: 4px; }
+      .chip-job, .chip-bottom { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginView" class="login-container">
+  <div class="logo-area">
+    <h1>✨ RLC Premier Cleaning</h1>
+    <p>Professional CRM · Secure Access</p>
+  </div>
+  <select id="profileSelect">
+    <option value="admin">Admin (Management)</option>
+    <option value="worker">Worker</option>
+  </select>
+  <input type="password" id="passwordInput" placeholder="Enter password">
+  <button id="loginBtn">🔓 Access CRM</button>
+  <div id="loginError" class="error"></div>
+  <div style="font-size:13px; margin-top:20px; color:#6c868e;">
+    Admin: <span style="background:#eef2f3; padding:2px 10px; border-radius:20px;">admin123</span> &nbsp;
+    Worker: <span style="background:#eef2f3; padding:2px 10px; border-radius:20px;">worker123</span>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appView" class="app-container">
+  <div class="crm-header">
+    <h2>🧼 RLC Premier Cleaning · CRM</h2>
+    <div class="badge" id="roleBadge">Admin Mode</div>
+    <button class="logout-btn" id="logoutButton">🚪 Logout</button>
+  </div>
+
+  <div class="main-tabs">
+    <button class="main-tab active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+    <button class="main-tab" onclick="switchTab('calendar')">📅 Calendar</button>
+  </div>
+
+  <!-- DASHBOARD TAB -->
+  <div id="tab-dashboard" class="tab-section active">
+    <div class="dashboard-grid">
+      <div class="card" id="financeCard"></div>
+      <div class="card">
+        <h3>🧹 Add New Job</h3>
+        <div class="job-form">
+          <input type="text" id="clientName" placeholder="Client name">
+          <input type="text" id="jobDesc" placeholder="Job description">
+          <input type="date" id="jobDate">
+          <input type="number" id="jobPayment" placeholder="Amount $">
+          <button id="createJobBtn" style="width:auto; border-radius:60px; margin:0;">➕ Add Job</button>
+        </div>
+        <hr>
+        <h4 style="color:#0f2e2a; margin-bottom:12px;">Recent Jobs</h4>
+        <div id="jobListAdmin"></div>
+      </div>
+      <div class="card full-width">
+        <h3>📋 All Bookings</h3>
+        <table class="booking-table">
+          <thead>
+            <tr>
+              <th>Date</th><th>Client</th><th>Job</th><th>Amount</th><th>Status</th><th id="actionCol">Action</th>
+            </tr>
+          </thead>
+          <tbody id="bookingTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALENDAR TAB -->
+  <div id="tab-calendar" class="tab-section">
+    <div class="card">
+      <div class="cal-top">
+        <div class="cal-nav">
+          <button class="cal-nav-btn" id="calPrev">&#8592;</button>
+          <div class="cal-month-label" id="calMonthLabel"></div>
+          <button class="cal-nav-btn" id="calNext">&#8594;</button>
+        </div>
+      </div>
+      <div id="adminStats" class="admin-stats"></div>
+      <div class="grid-head">
+        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <h3 id="modalTitle">New Booking</h3>
+    <input type="text" id="mClient" placeholder="Client name">
+    <input type="text" id="mJob" placeholder="Job description">
+    <input type="date" id="mDate">
+    <input type="number" id="mAmt" placeholder="Amount $">
+    <div class="modal-btns">
+      <button class="btn-cancel-modal" onclick="closeModal()">Cancel</button>
+      <button onclick="saveModalBooking()" style="width:auto; flex:1; border-radius:60px; margin:0;">Save Booking</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentRole = null;
+  let calYear = new Date().getFullYear();
+  let calMonth = new Date().getMonth();
+
+  function loadData() {
+    const s = localStorage.getItem('rlc_crm_data');
+    if (s) { try { return JSON.parse(s); } catch(e) {} }
+    return {
+      bookings: [
+        { id: 1001, clientName: "Sunset Apartments", jobDescription: "Deep cleaning 3 units", date: "2026-04-10", payment: 450, completed: true },
+        { id: 1002, clientName: "Harbor Cafe", jobDescription: "Kitchen hood & floors", date: "2026-04-12", payment: 320, completed: true },
+        { id: 1003, clientName: "Dr. Miller Residence", jobDescription: "Move-out clean", date: "2026-04-15", payment: 590, completed: false },
+        { id: 1004, clientName: "Green Office LLC", jobDescription: "Carpet shampoo", date: "2026-04-18", payment: 280, completed: false },
+      ],
+      companyProfit: 770,
+      companyWorth: 13270
+    };
+  }
+
+  function saveData(data) {
+    localStorage.setItem('rlc_crm_data', JSON.stringify(data));
+  }
+
+  function recalc(data) {
+    data.companyProfit = data.bookings.filter(b => b.completed).reduce((s,b) => s + b.payment, 0);
+    data.companyWorth = 12500 + data.companyProfit;
+  }
+
+  function fmt(n) {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0 }).format(n);
+  }
+
+  function esc(s) {
+    return (s||'').replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll('.tab-section').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.main-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    event.target.classList.add('active');
+    if (name === 'calendar') renderCalendar();
+  }
+
+  function renderApp() {
+    const data = loadData();
+    document.getElementById('roleBadge').innerText = currentRole === 'admin' ? '👑 Admin · Full Access' : '🧹 Worker · View Only';
+    renderFinance(data);
+    renderTable(data);
+    renderJobList(data);
+    if (document.getElementById('tab-calendar').classList.contains('active')) renderCalendar();
+    if (currentRole !== 'admin') {
+      document.getElementById('actionCol').style.display = 'none';
+    }
+  }
+
+  function renderFinance(data) {
+    const card = document.getElementById('financeCard');
+    if (currentRole !== 'admin') {
+      card.innerHTML = '<h3>📊 Overview</h3><p>Upcoming jobs: <strong>' + data.bookings.filter(b=>!b.completed).length + '</strong></p><p>Completed: <strong>' + data.bookings.filter(b=>b.completed).length + '</strong></p>';
+      return;
+    }
+    card.innerHTML = `<h3>💰 Financial Overview</h3>
+      <div class="finance-row">
+        <div class="stat-box"><div class="stat-label">Total Profit</div><div class="stat-number">${fmt(data.companyProfit)}</div></div>
+        <div class="stat-box"><div class="stat-label">Company Worth</div><div class="stat-number">${fmt(data.companyWorth)}</div></div>
+        <div class="stat-box"><div class="stat-label">Total Jobs</div><div class="stat-number">${data.bookings.length}</div></div>
+      </div>`;
+  }
+
+  function renderTable(data) {
+    const tbody = document.getElementById('bookingTableBody');
+    const sorted = [...data.bookings].sort((a,b) => new Date(a.date) - new Date(b.date));
+    tbody.innerHTML = sorted.map(b => {
+      const statusBadge = b.completed
+        ? '<span class="payment-badge paid-badge">✅ Paid</span>'
+        : '<span class="payment-badge pending-badge">⏳ Pending</span>';
+      const action = currentRole === 'admin'
+        ? `<button onclick="togglePaid(${b.id})" style="width:auto;padding:6px 14px;border-radius:40px;font-size:13px;margin:0;">${b.completed ? 'Unmark' : 'Mark Paid'}</button>
+           <button onclick="deleteBkg(${b.id})" class="delete-btn" style="margin-left:6px;">🗑️</button>`
+        : '';
+      return `<tr>
+        <td>${b.date}</td>
+        <td><strong>${esc(b.clientName)}</strong></td>
+        <td>${esc(b.jobDescription)}</td>
+        <td>${fmt(b.payment)}</td>
+        <td>${statusBadge}</td>
+        <td>${action}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderJobList(data) {
+    const el = document.getElementById('jobListAdmin');
+    if (!el) return;
+    if (data.bookings.length === 0) { el.innerHTML = '<p style="color:#5a6e73;">No jobs yet.</p>'; return; }
+    el.innerHTML = data.bookings.slice(0,5).map(b => `
+      <div class="job-item">
+        <div><strong style="color:#1E6F5C;">${esc(b.clientName)}</strong> — ${esc(b.jobDescription)}<br>
+          <span style="font-size:13px;color:#5a6e73;">📅 ${b.date} &nbsp;|&nbsp; 💵 ${fmt(b.payment)}</span>
+        </div>
+        ${currentRole === 'admin' ? `<button class="delete-btn" onclick="deleteBkg(${b.id})">Remove</button>` : ''}
+      </div>`).join('');
+  }
+
+  function togglePaid(id) {
+    const data = loadData();
+    const b = data.bookings.find(x => x.id == id);
+    if (b) { b.completed = !b.completed; recalc(data); saveData(data); renderApp(); renderCalendar(); }
+  }
+
+  function deleteBkg(id) {
+    if (!confirm('Delete this booking?')) return;
+    const data = loadData();
+    data.bookings = data.bookings.filter(x => x.id != id);
+    recalc(data); saveData(data); renderApp(); renderCalendar();
+  }
+
+  document.getElementById('createJobBtn').addEventListener('click', () => {
+    const client = document.getElementById('clientName').value.trim();
+    const job = document.getElementById('jobDesc').value.trim();
+    const date = document.getElementById('jobDate').value;
+    const payment = parseFloat(document.getElementById('jobPayment').value);
+    if (!client || !job || !date || isNaN(payment)) { alert('Please fill all fields.'); return; }
+    const data = loadData();
+    data.bookings.push({ id: Date.now(), clientName: client, jobDescription: job, date: date, payment: payment, completed: false });
+    recalc(data); saveData(data);
+    document.getElementById('clientName').value = '';
+    document.getElementById('jobDesc').value = '';
+    document.getElementById('jobDate').value = '';
+    document.getElementById('jobPayment').value = '';
+    renderApp();
+  });
+
+  // CALENDAR
+  function renderCalendar() {
+    const data = loadData();
+    const bookings = data.bookings;
+    const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    document.getElementById('calMonthLabel').textContent = months[calMonth] + ' ' + calYear;
+
+    const todayStr = new Date().toISOString().slice(0,10);
+    const firstDay = new Date(calYear, calMonth, 1).getDay();
+    const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+    const daysInPrev = new Date(calYear, calMonth, 0).getDate();
+
+    const monthBkgs = bookings.filter(b => {
+      const d = new Date(b.date + 'T00:00:00');
+      return d.getFullYear() === calYear && d.getMonth() === calMonth;
+    });
+    const totalAmt = monthBkgs.reduce((s,b)=>s+b.payment,0);
+    const paidAmt = monthBkgs.filter(b=>b.completed).reduce((s,b)=>s+b.payment,0);
+    const pendingAmt = monthBkgs.filter(b=>!b.completed).reduce((s,b)=>s+b.payment,0);
+
+    const statsEl = document.getElementById('adminStats');
+    if (currentRole === 'admin') {
+      statsEl.style.display = 'flex';
+      statsEl.innerHTML = `
+        <div class="mini-stat"><div class="ms-label">Month total</div><div class="ms-val">${fmt(totalAmt)}</div></div>
+        <div class="mini-stat"><div class="ms-label">Collected</div><div class="ms-val">${fmt(paidAmt)}</div></div>
+        <div class="mini-stat"><div class="ms-label">Pending</div><div class="ms-val amber">${fmt(pendingAmt)}</div></div>
+        <div class="mini-stat"><div class="ms-label">Jobs</div><div class="ms-val">${monthBkgs.length}</div></div>`;
+    } else {
+      statsEl.style.display = 'none';
+    }
+
+    let cells = '';
+    for (let i = 0; i < firstDay; i++) {
+      cells += `<div class="cal-cell other-month"><div class="day-num"><span>${daysInPrev - firstDay + 1 + i}</span></div></div>`;
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const mm = String(calMonth+1).padStart(2,'0');
+      const dd = String(d).padStart(2,'0');
+      const dateStr = `${calYear}-${mm}-${dd}`;
+      const isToday = dateStr === todayStr;
+      const dayBkgs = bookings.filter(b => b.date === dateStr);
+      const dayTotal = dayBkgs.reduce((s,b)=>s+b.payment,0);
+
+      const addPlus = currentRole === 'admin' ? `<span class="add-plus">+</span>` : '';
+      let inner = `<div class="day-num"><span>${d}</span>${addPlus}</div>`;
+      if (dayBkgs.length > 0 && currentRole === 'admin') {
+        inner += `<div class="day-total">${fmt(dayTotal)}</div>`;
+      }
+
+      dayBkgs.forEach(b => {
+        const cls = b.completed ? 'paid' : 'pending';
+        const dot = b.completed ? '&#10003;' : '&#9679;';
+        let bottom = '';
+        if (currentRole === 'admin') {
+          bottom = `<div class="chip-bottom">
+            <span>${fmt(b.payment)}</span>
+            <span style="display:flex;gap:3px;">
+              <button class="mark-btn" onclick="event.stopPropagation();togglePaid(${b.id})">${b.completed?'Paid':'Pay'}</button>
+              <button class="del-chip-btn" onclick="event.stopPropagation();deleteBkg(${b.id})">✕</button>
+            </span>
+          </div>`;
+        }
+        inner += `<div class="chip ${cls}">
+          <span class="chip-job">${esc(b.jobDescription)}</span>
+          <span class="chip-name">${dot} ${esc(b.clientName)}</span>
+          ${bottom}
+        </div>`;
+      });
+
+      const clickable = currentRole === 'admin' ? `clickable" onclick="openModal('${dateStr}')` : '';
+      cells += `<div class="cal-cell${isToday?' today':''} ${clickable}">${inner}</div>`;
+    }
+
+    const totalCells = firstDay + daysInMonth;
+    const rem = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+    for (let i = 1; i <= rem; i++) {
+      cells += `<div class="cal-cell other-month"><div class="day-num"><span>${i}</span></div></div>`;
+    }
+    document.getElementById('calGrid').innerHTML = cells;
+  }
+
+  document.getElementById('calPrev').onclick = () => { calMonth--; if(calMonth<0){calMonth=11;calYear--;} renderCalendar(); };
+  document.getElementById('calNext').onclick = () => { calMonth++; if(calMonth>11){calMonth=0;calYear++;} renderCalendar(); };
+
+  // MODAL
+  function openModal(dateStr) {
+    document.getElementById('mClient').value = '';
+    document.getElementById('mJob').value = '';
+    document.getElementById('mDate').value = dateStr;
+    document.getElementById('mAmt').value = '';
+    const d = new Date(dateStr + 'T00:00:00');
+    document.getElementById('modalTitle').textContent = 'New Booking — ' + d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+
+  function saveModalBooking() {
+    const client = document.getElementById('mClient').value.trim();
+    const job = document.getElementById('mJob').value.trim();
+    const date = document.getElementById('mDate').value;
+    const amt = parseFloat(document.getElementById('mAmt').value);
+    if (!client || !job || !date || isNaN(amt)) { alert('Please fill all fields.'); return; }
+    const data = loadData();
+    data.bookings.push({ id: Date.now(), clientName: client, jobDescription: job, date: date, payment: amt, completed: false });
+    recalc(data); saveData(data);
+    closeModal();
+    renderApp();
+    renderCalendar();
+  }
+
+  document.getElementById('modalOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // LOGIN / LOGOUT
+  function login(role, password) {
+    if (role === 'admin' && password === 'admin123') { currentRole = 'admin'; }
+    else if (role === 'worker' && password === 'worker123') { currentRole = 'worker'; }
+    else { document.getElementById('loginError').innerText = '❌ Invalid password.'; return false; }
+    document.getElementById('loginView').style.display = 'none';
+    document.getElementById('appView').style.display = 'block';
+    renderApp();
+    return true;
+  }
+
+  function logout() {
+    currentRole = null;
+    document.getElementById('loginView').style.display = 'block';
+    document.getElementById('appView').style.display = 'none';
+    document.getElementById('passwordInput').value = '';
+    document.getElementById('loginError').innerText = '';
+  }
+
+  document.getElementById('loginBtn').addEventListener('click', () => {
+    login(document.getElementById('profileSelect').value, document.getElementById('passwordInput').value);
+  });
+  document.getElementById('passwordInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') login(document.getElementById('profileSelect').value, document.getElementById('passwordInput').value);
+  });
+  document.getElementById('logoutButton').addEventListener('click', logout);
+
+  document.getElementById('appView').style.display = 'none';
+</script>
+</body>
+</html>
